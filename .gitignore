@@ -1,0 +1,17 @@
+# OS artifacts
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Staging / build / dependencies
+_site/
+node_modules/
+
+# Logs & temp
+*.log
+*.tmp
+.env
+.env.*
+
+# MCP session telemetry
+.github/context-mode/

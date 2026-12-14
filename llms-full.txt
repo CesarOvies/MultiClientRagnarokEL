@@ -1,0 +1,47 @@
+# MultiClientRagnarokEL — Full Technical Documentation
+
+> Static client-side web application (GitHub Pages) that generates validated Windows `.bat` scripts for running multiple isolated instances of Ragnarok M: Eternal Love (NA) simultaneously on Windows 10/11.
+
+## 1. Root-Cause Technical Diagnosis
+
+1. **Error `url is wrong! url = http://na-cdn.ro.com/assets/Release/Release/pkgconfig/VersionConfig.xml`**:
+   - Running `ro_win.exe` directly fails to load the server list.
+   - Running `GameLauncher.exe` via `runas` without an explicit `WorkingDirectory` inherits `C:\Windows\System32`, causing `GameLauncher.exe` to miss local `VersionConfig.xml` and `appVer.txt`.
+   - `GameLauncher.exe` also requires Administrator (UAC elevation) privileges to read/write inside `C:\Program Files (x86)\`.
+2. **Saved Login / Session Collision**:
+   - Multiple instances under the same Windows user share `HKEY_CURRENT_USER` (`HKCU`) and `%USERPROFILE%\AppData\LocalLow` / `Roaming`.
+   - Isolating each extra instance under its own local Windows user (belonging to the local Administrators group, with at least one interactive sign-in completed to initialize `C:\Users\<user>`) keeps sessions independent.
+3. **Zero-Duplication Directory Layout (`mklink /J`)**:
+   - Main install (`C:\Program Files (x86)\XD\ROLauncher`) contains ~90 MB of root executables/configs, lightweight folders (`download`, `en-US`, `es-ES`, `pt-BR`, `res`, `zh-CN`), and multi-GB `ro_win_Data`.
+   - The setup script copies root files (`/LEV:1`) and lightweight folders (`/E`), links `ro_win_Data` via `mklink /J`, and grants full control (`icacls /grant ...:(OI)(CI)F /T`).
+
+## 2. Generated Artifacts
+
+### `1_Configurar_Instancia.bat` (Run as Administrator)
+- Uses `chcp 65001 >nul`, `setlocal`, CRLF (`\r\n`) line endings, and UTF-8 without BOM.
+- Verifies administrative elevation via `net session >nul 2>&1`.
+- Optional local user creation (`net user` + universal SID `S-1-5-32-544` lookup via PowerShell to resolve the localized Administrators group name across PT-BR/EN-US/ES Windows).
+- Copies root + small folders with `robocopy`, creates `mklink /J` for `ro_win_Data`, applies `icacls` permissions, and optionally registers an elevated Task Scheduler entry (`Ragnarok_<user>`).
+
+### `2_Abrir_Ragnarok_<user>.bat` (Daily Player Shortcut)
+- When Task Scheduler is enabled, runs `schtasks /run /tn "Ragnarok_<user>" >nul 2>&1` and exits cleanly with `if %errorlevel% equ 0 exit /b 0` (avoiding `if (...)` parentheses blocks that would prematurely close when paths contain `(x86)` or `(2)`).
+- Fallback / direct mode executes `runas /user:<PC>\<user> /savecred "powershell -NoProfile -WindowStyle Hidden -Command \"Start-Process -FilePath '<dest>\GameLauncher.exe' -WorkingDirectory '<dest>' -Verb RunAs\""`.
+
+## 3. Escaping & Security Invariants
+
+- Batch `set "VAR=..."` values double percent signs (`%` -> `%%`) because delayed expansion is disabled.
+- `runas` embedded PowerShell paths escape `'` -> `''`, `%` -> `%%`, and `cmd.exe` metacharacters (`^`, `&`, `|`, `<`, `>`) with `^` because `cmd.exe` parses content between `\"` and `\"` as unquoted.
+- Double quotes (`"`) and newlines (`\r`, `\n`) are rejected during input validation.
+- No secrets are stored in `localStorage`, cookies, URL params, or external requests. Only the selected UI language (`pt-BR` | `en-US` | `es`) is saved under `localStorage['rom_mc_lang']`.
+
+## 4. Repository Architecture
+
+- `index.html` — Semantic HTML5 document with Schema.org JSON-LD (`SoftwareApplication`, `WebApplication`, `FAQPage`), OpenGraph, Twitter Cards, `hreflang`, and `llms.txt` discovery links.
+- `css/styles.css` — GitHub Dark (`#0D1117`) responsive styles with container queries, `:user-invalid`, native `<details>` accordion animation, and Popover toast layers.
+- `js/i18n.js` — 3-language dictionary (`pt-BR`, `en-US`, `es`) with full key parity.
+- `js/generator.js` — Pure validation, batch escaping, script synthesis, and XSS-safe syntax highlighting.
+- `js/validation.js` — Post-interaction constraint validation (`:user-invalid`, `aria-invalid`, dynamic `aria-describedby`, polite live region announcer).
+- `js/toast.js` — Top-layer `popover="manual"` notification manager with conditional `@oddbird/popover-polyfill` and ARIA announcements.
+- `js/site-footer.js` — Native `<site-footer>` Web Component.
+- `js/app.js` — DOM bindings, clipboard path paste + quote normalization (`Ctrl+Shift+C`), clipboard copy, and `.bat` Blob download.
+- `tests/generator.test.mjs` — Node.js `node:test` verification suite.

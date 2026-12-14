@@ -1,0 +1,52 @@
+name: CI & Branch Governance
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [develop]
+
+jobs:
+  validate-governance:
+    if: github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref != 'develop'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce Gitflow PR policy
+        uses: actions/github-script@v7
+        with:
+          script: |
+            core.setFailed('PRs targeting main are only accepted from develop.');
+
+  verify-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JS syntax
+        run: |
+          for file in js/*.js; do
+            node --check "$file"
+          done
+
+      - name: Run unit tests
+        run: node --test tests/generator.test.mjs
+
+      - name: Validate SEO & AI metadata
+        run: |
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("index.html", "utf8");
+            const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+            if (!match) throw new Error("Missing JSON-LD block in index.html");
+            JSON.parse(match[1]);
+            for (const f of [".nojekyll", "robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt", "CITATION.cff", "LICENSE", "README.md", "assets/logo.svg"]) {
+              if (!fs.existsSync(f)) throw new Error("Missing required file: " + f);
+            }
+            console.log("Metadata and JSON-LD verified.");
+          '

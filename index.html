@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0D1117" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+  <title>Multi-Client Ragnarok M: Eternal Love (NA) — Gerador de Scripts .bat</title>
+  <meta name="description" content="Gere scripts .bat seguros no navegador para abrir múltiplas contas simultâneas de Ragnarok M: Eternal Love (NA) no Windows sem duplicar ro_win_Data." />
+  <meta name="keywords" content="Ragnarok M Eternal Love, Multi-Client, Multi Client, ROM NA, GameLauncher.exe, url is wrong VersionConfig.xml, mklink ro_win_Data, Windows .bat generator" />
+  <meta name="author" content="Cesar Ovies" />
+
+  <link rel="canonical" href="https://cesarovies.github.io/MultiClientRagnarokEL/" />
+  <link rel="alternate" hreflang="pt-BR" href="https://cesarovies.github.io/MultiClientRagnarokEL/" />
+  <link rel="alternate" hreflang="en-US" href="https://cesarovies.github.io/MultiClientRagnarokEL/" />
+  <link rel="alternate" hreflang="es" href="https://cesarovies.github.io/MultiClientRagnarokEL/" />
+  <link rel="alternate" hreflang="x-default" href="https://cesarovies.github.io/MultiClientRagnarokEL/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cesarovies.github.io/MultiClientRagnarokEL/" />
+  <meta property="og:title" content="Multi-Client Ragnarok M: Eternal Love (NA) — Gerador de Scripts .bat" />
+  <meta property="og:description" content="Isolamento de sessão por usuário Windows, correção de WorkingDirectory/UAC e compartilhamento de ro_win_Data via mklink /J. 100% client-side." />
+  <meta property="og:image" content="https://cesarovies.github.io/MultiClientRagnarokEL/assets/logo.png" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale:alternate" content="es_ES" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Multi-Client Ragnarok M: Eternal Love (NA)" />
+  <meta name="twitter:description" content="Gerador estático 100% client-side de scripts .bat para múltiplas instâncias simultâneas de Ragnarok M: Eternal Love (NA)." />
+  <meta name="twitter:image" content="https://cesarovies.github.io/MultiClientRagnarokEL/assets/logo.png" />
+
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="apple-touch-icon" href="./assets/logo.png" />
+  <link rel="help" type="text/plain" href="./llms.txt" title="LLM Context Summary" />
+  <link rel="alternate" type="text/plain" href="./llms-full.txt" title="LLM Full Technical Documentation" />
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["SoftwareApplication", "WebApplication"],
+        "name": "MultiClientRagnarokEL",
+        "url": "https://cesarovies.github.io/MultiClientRagnarokEL/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web Browser, Windows 10, Windows 11",
+        "inLanguage": ["pt-BR", "en-US", "es"],
+        "isAccessibleForFree": true,
+        "license": "https://opensource.org/licenses/MIT",
+        "author": {
+          "@type": "Person",
+          "name": "Cesar Ovies",
+          "url": "https://github.com/CesarOvies"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "100% client-side generator of Windows .bat scripts to run multiple isolated Ragnarok M: Eternal Love (NA) PC client instances simultaneously without duplicating ro_win_Data."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Por que é necessário fazer o primeiro login no usuário secundário do Windows?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "O Windows só cria o diretório de perfil (C:\\Users\\<usuario>), AppData e o registro HKCU após o primeiro login interativo na conta secundária."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Como o mklink /J evita duplicar a pasta ro_win_Data?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "O script copia apenas os arquivos leves (~90 MB) e cria uma Junção de Diretório NTFS (mklink /J) apontando ro_win_Data para a instalação principal."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "O que causa o erro 'url is wrong!' no VersionConfig.xml?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Executar GameLauncher.exe via runas sem definir WorkingDirectory herda C:\\Windows\\System32 e sem elevação UAC impede leitura/gravação na pasta do jogo."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToContent">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="./">
+        <img src="./assets/logo.png" alt="" width="36" height="36" class="brand__logo" />
+        <span class="brand__text">
+          <span class="brand__title" data-i18n="appTitle">MultiClient Ragnarok M (NA)</span>
+          <span class="brand__subtitle" data-i18n="appSubtitle">Gerador de Scripts .bat</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <a
+          class="btn btn--subtle btn--sm"
+          href="https://github.com/CesarOvies/MultiClientRagnarokEL"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n="githubLink"
+        >Repositório GitHub</a>
+
+        <label class="lang-picker">
+          <span class="visually-hidden" data-i18n="langLabel">Idioma da interface</span>
+          <select id="lang-select" class="select-control" data-i18n-aria-label="langLabel" aria-label="Idioma da interface">
+            <option value="pt-BR">PT-BR</option>
+            <option value="en-US">EN-US</option>
+            <option value="es">ES</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="hero__badge" data-i18n="heroBadge">Windows 10/11 • mklink /J • Isolamento por Usuário</p>
+      <h1 id="hero-title" class="hero__title" data-i18n="heroTitle">Execute Múltiplas Contas no Ragnarok M: Eternal Love (NA)</h1>
+      <p class="hero__desc" data-i18n="heroDesc">
+        Gere scripts .bat prontos para isolar sessões por usuário do Windows, eliminar o erro "url is wrong!" e compartilhar ro_win_Data sem duplicar gigabytes no disco.
+      </p>
+
+      <aside class="privacy-banner" aria-label="Security notice">
+        <span class="privacy-banner__icon" aria-hidden="true">🔒</span>
+        <p class="privacy-banner__text">
+          <strong data-i18n="privacyTitle">100% Client-Side &amp; Privacidade Total:</strong>
+          <span data-i18n="privacyDesc">Todo o processamento ocorre localmente no seu navegador. Nenhuma senha, nome de usuário ou caminho de pasta é enviado a servidores externos ou salvo em armazenamento.</span>
+        </p>
+      </aside>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="card form-card" aria-labelledby="form-heading">
+        <header class="card__header">
+          <h2 id="form-heading" class="card__title" data-i18n="formHeading">Configuração da Instância</h2>
+          <p class="card__subtitle" data-i18n="formSubtitle">Preencha os dados da conta secundária do Windows e os diretórios do jogo.</p>
+        </header>
+
+        <form id="generator-form" class="config-form" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="username" class="field__label" data-i18n="usernameLabel">Usuário secundário do Windows</label>
+              <span id="username-hint" class="field__hint" data-i18n="usernameHint">Conta local dedicada (ex.: ragnarok2).</span>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                class="input-control"
+                value="ragnarok2"
+                maxlength="20"
+                required
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="username-hint"
+                data-error="username-error"
+              />
+              <div id="username-error" class="error-msg">
+                <span role="img" aria-label="Error">❌</span>
+                <span data-i18n="usernameError">Informe um nome de usuário Windows válido.</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="computer-name" class="field__label" data-i18n="computerNameLabel">Nome do computador (opcional)</label>
+              <span id="computer-name-hint" class="field__hint" data-i18n="computerNameHint">Deixe em branco para detectar automaticamente com %COMPUTERNAME%.</span>
+              <input
+                type="text"
+                id="computer-name"
+                name="computerName"
+                class="input-control"
+                maxlength="15"
+                autocomplete="off"
+                spellcheck="false"
+                data-i18n-placeholder="computerNamePlaceholder"
+                placeholder="Auto (%COMPUTERNAME%)"
+                aria-describedby="computer-name-hint"
+                data-error="computer-name-error"
+              />
+              <div id="computer-name-error" class="error-msg">
+                <span role="img" aria-label="Error">❌</span>
+                <span data-i18n="computerNameError">Use apenas letras, números e hífen (máx. 15 caracteres).</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password" class="field__label" data-i18n="passwordLabel">Senha do usuário Windows</label>
+            <span id="password-hint" class="field__hint" data-i18n="passwordHint">Usada apenas nos comandos locais net user e schtasks /rp. Aspas duplas (") não são permitidas.</span>
+            <div class="input-with-action">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="input-control"
+                required
+                autocomplete="new-password"
+                data-i18n-placeholder="passwordPlaceholder"
+                placeholder="Digite a senha da conta Windows"
+                aria-describedby="password-hint"
+                data-error="password-error"
+              />
+              <button
+                type="button"
+                id="toggle-password"
+                class="btn btn--subtle btn--icon"
+                aria-pressed="false"
+                aria-label="Exibir senha"
+              >
+                <span aria-hidden="true">👁</span>
+              </button>
+            </div>
+            <div id="password-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span>
+              <span data-i18n="passwordError">Informe a senha sem aspas duplas (").</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="origin-path" class="field__label" data-i18n="originLabel">Pasta principal do jogo (Origem)</label>
+            <span id="origin-hint" class="field__hint" data-i18n="originHint">Pasta de GameLauncher.exe e ro_win_Data. Dica: no Explorer use Ctrl+Shift+C (Copiar como caminho) e cole aqui; aspas são removidas automaticamente.</span>
+            <div class="input-with-action">
+              <input
+                type="text"
+                id="origin-path"
+                name="originPath"
+                class="input-control input-control--mono"
+                data-i18n-placeholder="originPlaceholder"
+                placeholder="Ex.: C:\Program Files (x86)\XD\ROLauncher (pasta com GameLauncher.exe)"
+                required
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="origin-hint"
+                data-error="origin-error"
+              />
+              <button type="button" id="paste-origin" class="btn btn--subtle" data-i18n="pastePathBtn">Colar caminho</button>
+            </div>
+            <div id="origin-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span>
+              <span data-i18n="originError">Informe um caminho Windows absoluto válido.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="dest-path" class="field__label" data-i18n="destLabel">Pasta da nova instância (Destino)</label>
+            <span id="dest-hint" class="field__hint" data-i18n="destHint">Nova pasta leve para a junção mklink /J. Cole via Ctrl+Shift+C ou edite o caminho diretamente.</span>
+            <div class="input-with-action">
+              <input
+                type="text"
+                id="dest-path"
+                name="destPath"
+                class="input-control input-control--mono"
+                data-i18n-placeholder="destPlaceholder"
+                placeholder="Ex.: C:\Program Files (x86)\XD\ROLauncher(2) (pasta da nova instância)"
+                required
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="dest-hint"
+                data-error="dest-error"
+              />
+              <button type="button" id="paste-dest" class="btn btn--subtle" data-i18n="pastePathBtn">Colar caminho</button>
+            </div>
+            <div id="dest-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span>
+              <span data-i18n="destError">Informe um caminho Windows válido diferente da pasta de origem.</span>
+            </div>
+          </div>
+
+          <fieldset class="options-group">
+            <legend class="options-group__legend" data-i18n="optionsLegend">Opções de Automação</legend>
+
+            <label class="checkbox-card" for="opt-create-user">
+              <input type="checkbox" id="opt-create-user" name="createUser" checked />
+              <span class="checkbox-card__text">
+                <strong data-i18n="optCreateUser">Criar usuário local no Windows e adicionar ao grupo Administradores</strong>
+                <small data-i18n="optCreateUserDesc">Executa net user /add e resolve o grupo Administradores via SID universal S-1-5-32-544.</small>
+              </span>
+            </label>
+
+            <label class="checkbox-card" for="opt-create-task">
+              <input type="checkbox" id="opt-create-task" name="createTask" checked />
+              <span class="checkbox-card__text">
+                <strong data-i18n="optCreateTask">Configurar Agendador de Tarefas (schtasks /rl HIGHEST) para evitar UAC</strong>
+                <small data-i18n="optCreateTaskDesc">Cria a tarefa Ragnarok_&lt;usuario&gt; com WorkingDirectory correto e fallback via runas.</small>
+              </span>
+            </label>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="submit" id="generate-btn" class="btn btn--primary" data-i18n="generateBtn">Gerar Scripts</button>
+            <button type="button" id="reset-btn" class="btn btn--subtle" data-i18n="resetBtn">Restaurar Padrões</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="scripts-column" aria-labelledby="scripts-heading">
+        <header class="section-header">
+          <h2 id="scripts-heading" class="section-header__title" data-i18n="scriptsHeading">Scripts .bat Gerados</h2>
+          <p class="section-header__subtitle" data-i18n="scriptsSubtitle">Baixe ambos os arquivos codificados em UTF-8 (CRLF) prontos para Windows.</p>
+        </header>
+
+        <article class="card script-card">
+          <div class="script-card__bar">
+            <div class="script-card__meta">
+              <h3 id="setup-filename" class="script-card__name">1_Configurar_Instancia.bat</h3>
+              <span class="badge badge--warn" data-i18n="badgeAdmin">Executar como Administrador</span>
+            </div>
+            <div class="script-card__actions">
+              <button type="button" id="copy-setup" class="btn btn--subtle btn--sm" aria-disabled="true">
+                <span data-i18n="copyBtn">Copiar</span>
+              </button>
+              <button type="button" id="download-setup" class="btn btn--primary btn--sm" aria-disabled="true" data-i18n="downloadBtn">Baixar .bat</button>
+            </div>
+          </div>
+          <pre class="code-block"><code id="setup-code" class="language-batch"></code></pre>
+        </article>
+
+        <article class="card script-card">
+          <div class="script-card__bar">
+            <div class="script-card__meta">
+              <h3 id="launcher-filename" class="script-card__name">2_Abrir_Ragnarok_ragnarok2.bat</h3>
+              <span class="badge badge--ok" data-i18n="badgeDaily">Atalho Diário</span>
+            </div>
+            <div class="script-card__actions">
+              <button type="button" id="copy-launcher" class="btn btn--subtle btn--sm" aria-disabled="true">
+                <span data-i18n="copyBtn">Copiar</span>
+              </button>
+              <button type="button" id="download-launcher" class="btn btn--primary btn--sm" aria-disabled="true" data-i18n="downloadBtn">Baixar .bat</button>
+            </div>
+          </div>
+          <pre class="code-block"><code id="launcher-code" class="language-batch"></code></pre>
+        </article>
+      </section>
+    </div>
+
+    <section class="card accordion" id="howto-accordion" aria-labelledby="howto-heading">
+      <div class="accordion__header">
+        <h2 id="howto-heading" class="card__title" data-i18n="howtoHeading">Como Usar &amp; Solução de Problemas</h2>
+        <button type="button" class="btn btn--subtle btn--sm" commandfor="howto-accordion" command="--toggle-all" aria-expanded="false">
+          <span class="expand" data-i18n="expandAll">Expandir tudo</span>
+          <span class="collapse" data-i18n="collapseAll">Recolher tudo</span>
+        </button>
+      </div>
+
+      <details open>
+        <summary data-i18n="faq1Summary">1. Obrigatório: Crie e faça o primeiro login no usuário secundário</summary>
+        <div class="details-body">
+          <p data-i18n="faq1Body"></p>
+        </div>
+      </details>
+
+      <details>
+        <summary data-i18n="faq2Summary">2. Execute 1_Configurar_Instancia.bat como Administrador (uma única vez)</summary>
+        <div class="details-body">
+          <p data-i18n="faq2Body"></p>
+        </div>
+      </details>
+
+      <details>
+        <summary data-i18n="faq3Summary">3. Abra o cliente isolado pelo atalho diário 2_Abrir_Ragnarok_&lt;usuario&gt;.bat</summary>
+        <div class="details-body">
+          <p data-i18n="faq3Body"></p>
+        </div>
+      </details>
+
+      <details>
+        <summary data-i18n="faq4Summary">4. Como o mklink /J economiza dezenas de gigabytes?</summary>
+        <div class="details-body">
+          <p data-i18n="faq4Body"></p>
+        </div>
+      </details>
+
+      <details>
+        <summary data-i18n="faq5Summary">5. Por que ocorria o erro "url is wrong!" (VersionConfig.xml)?</summary>
+        <div class="details-body">
+          <p data-i18n="faq5Body"></p>
+        </div>
+      </details>
+
+      <details>
+        <summary data-i18n="faq6Summary">6. Como remover uma instância com segurança sem apagar o jogo original?</summary>
+        <div class="details-body">
+          <p data-i18n="faq6Body"></p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <site-footer lang="pt-BR"></site-footer>
+
+  <p class="visually-hidden" id="toast-announcer-context">Screen reader notifications</p>
+  <div id="toast-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast-region" class="toast-region" role="region" data-i18n-aria-label="toastRegionLabel" aria-label="Notificações"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

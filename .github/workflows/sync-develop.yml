@@ -1,0 +1,30 @@
+name: Sync Develop with Main
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge main into develop if develop exists
+        run: |
+          if git ls-remote --exit-code --heads origin develop >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git fetch origin develop
+            git checkout -B develop origin/develop
+            git merge origin/main -m "chore: sync main into develop [skip ci]"
+            git push origin develop
+          else
+            echo "Branch develop does not exist on origin; skipping sync."
+          fi

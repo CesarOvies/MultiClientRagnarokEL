@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use or reference this software, please cite it using the metadata below."
+type: software
+title: "MultiClientRagnarokEL — Multi-Client Script Generator for Ragnarok M: Eternal Love (NA)"
+version: 1.0.0
+date-released: 2026-12-14
+license: MIT
+repository-code: "https://github.com/CesarOvies/MultiClientRagnarokEL"
+url: "https://cesarovies.github.io/MultiClientRagnarokEL/"
+authors:
+  - family-names: "Ovies"
+    given-names: "Cesar"
+    alias: "CesarOvies"
+keywords:
+  - ragnarok-m
+  - eternal-love
+  - multi-client
+  - windows-batch
+  - mklink
+  - schtasks
+  - github-pages
+abstract: >-
+  100% client-side static web generator that creates Windows .bat automation scripts
+  to run multiple isolated Ragnarok M: Eternal Love (NA) PC client instances simultaneously
+  without duplicating game data (using NTFS directory junctions via mklink /J, dedicated
+  local Windows user profiles, and elevated Task Scheduler / runas shortcuts).

@@ -1,0 +1,20 @@
+# MultiClientRagnarokEL
+
+> 100% client-side static web generator for Windows `.bat` scripts that run multiple isolated instances of Ragnarok M: Eternal Love (NA) PC client simultaneously without duplicating game data (`ro_win_Data`).
+
+## Key Features
+- **Zero Disk Duplication**: Copies only lightweight root binaries (~90 MB) and language/resource subfolders (`download`, `en-US`, `es-ES`, `pt-BR`, `res`, `zh-CN`), creating an NTFS Directory Junction (`mklink /J`) to the shared `ro_win_Data` directory.
+- **Session & Registry Isolation**: Executes each additional instance under a dedicated Windows local Administrator account so `HKCU` and `AppData\LocalLow` / `AppData\Roaming` never collide across accounts.
+- **Fixes `url is wrong!` (`VersionConfig.xml`)**: Ensures `GameLauncher.exe` launches elevated with its `WorkingDirectory` pointing strictly to the instance root via Task Scheduler (`schtasks /rl HIGHEST`) or `runas` + PowerShell `Start-Process -WorkingDirectory ... -Verb RunAs`.
+- **100% Client-Side Privacy**: No backend, no telemetry, no passwords transmitted or stored in `localStorage`.
+- **Multilingual UI**: Built-in support for `pt-BR`, `en-US`, and `es`.
+
+## Links
+- Live Web App: https://cesarovies.github.io/MultiClientRagnarokEL/
+- Source Repository: https://github.com/CesarOvies/MultiClientRagnarokEL
+- Full Technical Documentation: https://cesarovies.github.io/MultiClientRagnarokEL/llms-full.txt
+- Academic Citation: https://github.com/CesarOvies/MultiClientRagnarokEL/blob/main/CITATION.cff
+
+## Stack
+- Pure HTML5 + Modern CSS (`color-scheme: dark`, `@container`, `:user-invalid`, native `<details>`, Popover API) + Vanilla ES Modules
+- Zero runtime dependencies, zero build step, deployed via GitHub Pages Actions (`_site/` staged artifacts)
